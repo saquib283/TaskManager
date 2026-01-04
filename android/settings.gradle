@@ -1,0 +1,31 @@
+pluginManagement { includeBuild("../node_modules/@react-native/gradle-plugin") }
+plugins { id("com.facebook.react.settings") }
+
+// Cache-bust the React Native autolinking output whenever the project path changes.
+def projectRoot = file("..").canonicalFile
+def autolinkRootMarker = new File(rootDir, ".autolink-root")
+autolinkRootMarker.text = projectRoot.absolutePath
+
+def autolinkLockFiles = files(
+    new File(projectRoot, "yarn.lock"),
+    new File(projectRoot, "package-lock.json"),
+    new File(projectRoot, "package.json"),
+    new File(projectRoot, "react-native.config.js"),
+    autolinkRootMarker
+)
+
+def autolinkCommand = com.facebook.react.utils.TaskUtilsKt
+        .windowsAwareCommandLine(["npx", "@react-native-community/cli", "config"])
+        .collect { it.toString() }
+
+extensions.configure(com.facebook.react.ReactSettingsExtension) { ex ->
+    ex.autolinkLibrariesFromCommand(
+        autolinkCommand,
+        projectRoot,
+        autolinkLockFiles
+    )
+}
+
+rootProject.name = 'TaskManagerApp'
+include ':app'
+includeBuild('../node_modules/@react-native/gradle-plugin')
